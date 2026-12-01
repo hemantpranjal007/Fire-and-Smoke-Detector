@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+Backend/uploads/
+Backend/outputs/
+Dataset/raw/
+Dataset/images/
+Videos/
+*.mp4
+*.zip
+runs/
+weights/
+*.pt
+!Backend/model/best.pt

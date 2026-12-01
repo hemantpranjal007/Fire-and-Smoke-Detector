@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmokeFire Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f9f9f9; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); display: inline-block; }
+        #alert { font-size: 24px; font-weight: bold; margin-top: 20px; padding: 15px; border-radius: 5px; display: none; }
+        .fire { background-color: #ff4c4c; color: white; }
+        .safe { background-color: #4caf50; color: white; }
+        .processing { background-color: #ffeb3b; color: black; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px; margin-top: 10px;}
+        button:hover { background-color: #0056b3; }
+        pre { text-align: left; background: #eee; padding: 10px; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔥 Smoke & Fire Detection 💨</h1>
+        <p>Upload an image to scan for hazards.</p>
+        
+        <input type="file" id="fileInput" accept="image/*"><br>
+        <button onclick="uploadImage()">Scan Image</button>
+
+        <div id="alert"></div>
+        
+        <div id="results-container" style="display: none;">
+            <h3>Detection Details:</h3>
+            <pre id="details"></pre>
+        </div>
+    </div>
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            const alertBox = document.getElementById('alert');
+            alertBox.style.display = "block";
+            alertBox.innerText = "Scanning...";
+            alertBox.className = "processing";
+            document.getElementById('results-container').style.display = "none";
+
+            try {
+                // This connects your frontend to your FastAPI backend
+                const response = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                alertBox.innerText = data.alert_status;
+                if (data.alert_status === "FIRE DETECTED!") {
+                    alertBox.className = "fire";
+                } else {
+                    alertBox.className = "safe";
+                }
+
+                document.getElementById('results-container').style.display = "block";
+                document.getElementById('details').innerText = JSON.stringify(data.detections, null, 2);
+                
+            } catch (error) {
+                console.error("Error:", error);
+                alertBox.innerText = "Connection Failed. Is the backend running?";
+                alertBox.className = "fire";
+            }
+        }
+    </script>
+</body>
+</html>
